@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Muamalat Islam - EduSim Architect</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom Font: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        emeraldCustom: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .modal-blur {
+            backdrop-filter: blur(6px);
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; }
+            .print-card { border: none !important; shadow: none !important; padding: 0 !important; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-[100dvh] flex flex-col justify-between selection:bg-emerald-500 selection:text-white">
+
+    <!-- Top Header & Navigation Progress Bar -->
+    <header class="no-print sticky top-0 z-40 bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Badge -->
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500/20 text-emerald-400 p-2 rounded-xl border border-emerald-500/30 font-bold text-xl">
+                    ⚖️
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base md:text-lg text-white leading-tight">EduSim Muamalat</h1>
+                    <p class="text-xs text-slate-400">Amanah Financial Advisory • Simulasi Syariah</p>
+                </div>
+            </div>
+
+            <!-- Current User & Action Badge -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleTheoryModal()" class="flex items-center gap-2 bg-emerald-900/40 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-500/30 text-xs md:text-sm px-3 py-1.5 rounded-lg transition font-medium">
+                    📖 Nota Teori Syarak
+                </button>
+                <div id="userBadge" class="hidden text-xs md:text-sm bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-slate-300">
+                    👤 <span id="badgeStudentName" class="font-semibold text-emerald-400">Pengguna</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Tracker Bar -->
+        <div class="max-w-6xl mx-auto mt-3">
+            <div class="flex items-center justify-between text-[10px] md:text-xs text-slate-400 font-medium mb-1">
+                <span>Fasa <span id="currentPhaseNum">1</span> daripada 8</span>
+                <span id="phaseTitleDisplay">Penyediaan & Misi</span>
+            </div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full w-[12.5%] transition-all duration-500"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Dynamic Container -->
+    <main class="max-w-5xl mx-auto w-full p-4 md:p-6 flex-grow flex flex-col justify-center">
+
+        <!-- ================= PHASE 1: SITUATION (THE HOOK) ================= -->
+        <section id="phase1" class="phase-container space-y-6">
+            <div class="glass-card bg-slate-800/80 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-2xl relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl"></div>
+                
+                <div class="inline-block bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-semibold px-3 py-1 rounded-full mb-4">
+                    FASA 1: ORIENTASI MISI SYARIAH
+                </div>
+
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white mb-3">Selamat Datang, Penasihat Syariah Muda! 💼</h2>
+                <p class="text-slate-300 text-sm md:text-base leading-relaxed mb-6">
+                    Lembaga Syariah **Amanah Financial Advisory** melantik anda sebagai Penasihat Syariah Pelatih. Misi anda adalah untuk menilai, menganalisis, dan memberikan keputusan hukum terhadap 3 kes transaksi kewangan sebenar masyarakat hari ini.
+                </p>
+
+                <!-- Student Registration Form -->
+                <div class="bg-slate-900/80 p-5 rounded-xl border border-slate-700 space-y-4">
+                    <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Daftar Profil Penasihat</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Nama Penuh Pelajar *</label>
+                            <input type="text" id="inputStudentName" oninput="saveInputs()" placeholder="Contoh: Ahmad Zaki bin Ramli" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 text-sm focus:outline-none focus:border-emerald-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Kelas / No. Matrik / Angka Giliran *</label>
+                            <input type="text" id="inputStudentId" oninput="saveInputs()" placeholder="Contoh: 4 Ibnu Sina / K12345" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 text-sm focus:outline-none focus:border-emerald-500 transition">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="startSimulationMission()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-900/40">
+                        Mulakan Misi Simulasi 🚀
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PHASE 2: PREPARATION (THEORY & QUIZ) ================= -->
+        <section id="phase2" class="phase-container hidden space-y-6">
+            <div class="bg-slate-800/80 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-xl">
+                <div class="inline-block bg-teal-500/10 text-teal-400 border border-teal-500/30 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                    FASA 2: PERSEDIAAN TEORI & UJIAN KELAYAKAN
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-2">Ujian Kelayakan Lesen Penasihat Syariah</h2>
+                <p class="text-slate-300 text-sm mb-6">
+                    Sila teliti modul micro-learning di bawah. Anda **wajib** menjawab 3 soalan kuiz dengan tepat (100%) sebelum diberikan pelepasan untuk mengendalikan kes di Fasa 3.
+                </p>
+
+                <!-- Micro Learning Tabs -->
+                <div class="bg-slate-900/90 rounded-xl border border-slate-700 p-4 mb-6">
+                    <div class="flex border-b border-slate-800 mb-4 gap-2 overflow-x-auto pb-2">
+                        <button onclick="switchTheoryTab('tab1')" id="btnTab1" class="tab-btn px-4 py-2 text-xs md:text-sm font-semibold rounded-lg bg-emerald-600 text-white transition">1. Jual Beli Sah</button>
+                        <button onclick="switchTheoryTab('tab2')" id="btnTab2" class="tab-btn px-4 py-2 text-xs md:text-sm font-semibold rounded-lg bg-slate-800 text-slate-400 hover:text-white transition">2. Larangan Syarak</button>
+                        <button onclick="switchTheoryTab('tab3')" id="btnTab3" class="tab-btn px-4 py-2 text-xs md:text-sm font-semibold rounded-lg bg-slate-800 text-slate-400 hover:text-white transition">3. Isu Muamalat Semasa</button>
+                    </div>
+
+                    <!-- Tab Content 1 -->
+                    <div id="tabContent1" class="tab-content text-sm text-slate-300 space-y-3">
+                        <h4 class="font-bold text-emerald-400">Prinsip & Rukun Jual Beli Dalam Islam:</h4>
+                        <p>Jual beli ialah pertukaran harta dengan harta mengikut cara yang diharuskan Syarak berserta keredaan kedua-dua pihak.</p>
+                        <ul class="list-disc list-inside space-y-1 text-slate-400 text-xs md:text-sm">
+                            <li><strong class="text-slate-200">Penjual & Pembeli:</strong> Berakal, baligh, dan kemahuan sendiri (tiada paksaan).</li>
+                            <li><strong class="text-slate-200">Barang Jualan:</strong> Suci, bermanfaat, wujud saat akad, dan milik sempurna penjual.</li>
+                            <li><strong class="text-slate-200">Sighah (Ijab & Qabul):</strong> Lafaz atau perbuatan pemindahan hak milik secara jelas.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Tab Content 2 -->
+                    <div id="tabContent2" class="tab-content hidden text-sm text-slate-300 space-y-3">
+                        <h4 class="font-bold text-rose-400">3 Unsur Utama Yang Dilarang (Haram):</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                                <span class="font-bold text-rose-300 block mb-1">Riba 💸</span>
+                                Pertambahan nilai dalam pinjaman atau pertukaran barang ribawi tanpa kesetaraan. (Contoh: Faedah pinjaman / caj lewat bayar berasaskan peratusan).
+                            </div>
+                            <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                                <span class="font-bold text-amber-300 block mb-1">Gharar 🌫️</span>
+                                Ketidakpastian melampau pada barang, harga, atau tempoh penyerahan. (Contoh: Menjual ikan di dalam laut yang belum ditangkap).
+                            </div>
+                            <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                                <span class="font-bold text-purple-300 block mb-1">Maysir 🎲</span>
+                                Permainan atau transaksi yang bergantung kepada nasib/spekulasi semata-mata di mana satu pihak untung atas kerugian pihak lain (Judi).
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content 3 -->
+                    <div id="tabContent3" class="tab-content hidden text-sm text-slate-300 space-y-3">
+                        <h4 class="font-bold text-teal-400">Aplikasi Isu Semasa Dalam Muamalat:</h4>
+                        <ul class="list-disc list-inside space-y-2 text-xs md:text-sm text-slate-300">
+                            <li><strong class="text-emerald-300">Buy Now Pay Later (BNPL):</strong> Harus jika tiada caj lewat bayar berasaskan faedah berganda. Jika ada caj tambahan berbentuk peratusan faedah, ia dikira Riba an-Nasi'ah.</li>
+                            <li><strong class="text-emerald-300">Dropship:</strong> Harus jika penjual bertindak sebagai ejen sah (*Wakalah*) berniat bagi pihak pembekal, ATAU menggunakan akad *Salam* (tempahan). Haram jika menjual barang tanpa pegangan (*Qabd*) & tanpa akad ejen.</li>
+                            <li><strong class="text-emerald-300">Skim Pelaburan Digital / Cepat Kaya:</strong> Haram jika menjanjikan pulangan tetap tanpa risiko perniagaan (Maysir & Gharar Fahish).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Security Quiz Section -->
+                <div class="bg-slate-900/90 p-5 rounded-xl border border-slate-700 space-y-5">
+                    <h3 class="font-bold text-amber-400 text-sm uppercase tracking-wider flex items-center gap-2">
+                        🛡️ Kuiz Kelayakan Sebelum Ke Fasa Simulasi (3 Soalan)
+                    </h3>
+
+                    <div class="space-y-4 text-xs md:text-sm">
+                        <!-- Q1 -->
+                        <div class="space-y-2">
+                            <p class="font-semibold text-slate-200">1. Apakah hukum mengenakan caj penalti tambahan berasaskan peratusan harian jika pembeli lewat membayar ansuran?</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <button onclick="selectQuizAnswer(1, 'A')" id="q1_A" class="quiz-opt-1 border border-slate-700 p-2.5 rounded-lg text-left hover:bg-slate-800 transition">A. Harus kerana denda pembeli</button>
+                                <button onclick="selectQuizAnswer(1, 'B')" id="q1_B" class="quiz-opt-1 border border-slate-700 p-2.5 rounded-lg text-left hover:bg-slate-800 transition">B. Riba (Haram)</button>
+                                <button onclick="selectQuizAnswer(1, 'C')" id="q1_C" class="quiz-opt-1 border border-slate-700 p-2.5 rounded-lg text-left hover:bg-slate-800 transition">C. Sunat untuk beri pengajaran</button>
+                            </div>
+                        </div>
+
+                        <!-- Q2 -->
+                        <div class="space-y-2">
+                            <p class="font-semibold text-slate-200">2. Bagaimanakah syarat utama model jualan 'Dropship' patuh Syarak?</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <button onclick="selectQuizAnswer(2, 'A')" id="q2_A" class="quiz-opt-2 border border-slate-700 p-2.5 rounded-lg text-left hover:bg-slate-800 transition">A. Penjual dilantik sebagai ejen (Wakalah)</button>
+                                <button onclick="selectQuizAnswer(2, 'B')" id="q2_B" class="quiz-opt-2 border border-slate-700 p-2.5 rounded-lg text-left hover:bg-slate-800 transition">B. Penjual merahsiakan pembekal</button>
+                                <button onclick="selectQuizAnswer(2, 'C')" id="q2_C" class="quiz-opt-2 border border-slate-700 p-2.5 rounded-lg text-left hover:bg-slate-800 transition">C. Naikkan harga 500%</button>
+                            </div>
+                        </div>
+
+                        <!-- Q3 -->
+                        <div class="space-y-2">
+                            <p class="font-semibold text-slate-200">3. Apakah unsur yang menyebabkan skim pelaburan "Untung 30% Sebulan Tanpa Risiko" dikira haram?</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <button onclick="selectQuizAnswer(3, 'A')" id="q3_A" class="quiz-opt-3 border border-slate-700 p-2.5 rounded-lg text-left hover:bg-slate-800 transition">A. Riba sahaja</button>
+                                <button onclick="selectQuizAnswer(3, 'B')" id="q3_B" class="quiz-opt-3 border border-slate-700 p-2.5 rounded-lg text-left hover:bg-slate-800 transition">B. Gharar & Maysir (Judi/Spekulasi)</button>
+                                <button onclick="selectQuizAnswer(3, 'C')" id="q3_C" class="quiz-opt-3 border border-slate-700 p-2.5 rounded-lg text-left hover:bg-slate-800 transition">C. Tiada sebarang unsur haram</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="quizFeedback" class="hidden p-3 rounded-lg text-xs font-semibold"></div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="flex justify-between items-center mt-6">
+                    <button onclick="goToPhase(1)" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium px-5 py-2.5 rounded-xl transition">
+                        &lt; Kembali
+                    </button>
+                    <button onclick="verifyQuizAndProceed()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold px-6 py-2.5 rounded-xl transition shadow-lg">
+                        Semak & Buka Fasa Simulasi &gt;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PHASE 3: SIMULATION (GUIDED MASTERY) ================= -->
+        <section id="phase3" class="phase-container hidden space-y-6">
+            <div class="bg-slate-800/90 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-xl relative">
+                
+                <!-- Floating Dynamic Guidance Banner -->
+                <div class="bg-gradient-to-r from-emerald-900/80 to-slate-900 border border-emerald-500/40 p-4 rounded-xl mb-6 flex items-start gap-3 shadow-inner">
+                    <div class="text-2xl">💡</div>
+                    <div class="text-xs md:text-sm">
+                        <span class="font-bold text-emerald-400 block">Arahan Semasa Penasihat Syariah:</span>
+                        <span id="floatingInstruction">Sila kaji kes pelanggan di bawah dan buat keputusan hukum yang terbaik mengikut prinsip Muamalat Islam.</span>
+                    </div>
+                </div>
+
+                <!-- Scenario Tabs / Case Cards -->
+                <div class="space-y-6">
+                    <!-- CASE 1 -->
+                    <div id="case1Card" class="case-card bg-slate-900/80 p-5 rounded-xl border border-slate-700 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold px-2.5 py-1 rounded">KES 1 dari 3</span>
+                            <span id="case1Status" class="text-xs text-slate-400 font-mono">Belum Diuruskan ⏳</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white">Isu "Buy Now Pay Later" (BNPL) Kedai Runcit En. Razak</h3>
+                        <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                            Encik Razak ingin menawarkan sistem skema pembeli berhutang "Beli Sekarang, Bayar Kemudian". Dalam draf perkhidmatan, beliau menetapkan: <em class="text-amber-200">"Jika pembeli lewat bayar dari tarikh ditetapkan, penalti 5% seminggu bertambah secara berganda atas jumlah baki."</em>
+                        </p>
+                        
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-slate-400">Apakah Syor Keputusan Hukum Anda?</label>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+                                <button onclick="submitCaseChoice(1, 'A')" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-left text-slate-200 transition">
+                                    A. Meluluskan draf tersebut kerana ia hak peniaga mengenakan hukuman.
+                                </button>
+                                <button onclick="submitCaseChoice(1, 'B')" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-left text-slate-200 transition">
+                                    B. Menolak draf. Menukarkan penalti berganda kepada ganti rugi kos sebenar (Ta'widh) atau denda kebajikan (Gharamah).
+                                </button>
+                                <button onclick="submitCaseChoice(1, 'C')" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-left text-slate-200 transition">
+                                    C. Membenarkan penalti 5% sekiranya ditukar nama kepada "Caj Perkhidmatan".
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CASE 2 -->
+                    <div id="case2Card" class="case-card bg-slate-900/80 p-5 rounded-xl border border-slate-700 space-y-4 opacity-50 pointer-events-none">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <span class="bg-blue-500/20 text-blue-300 border border-blue-500/30 text-xs font-bold px-2.5 py-1 rounded">KES 2 dari 3</span>
+                            <span id="case2Status" class="text-xs text-slate-400 font-mono">Terkunci 🔒</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white">Model Bisnes Dropship Pakaian Pn. Siti</h3>
+                        <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                            Puan Siti menjual tudung dalam talian secara Dropship. Beliau mengambil bayaran penuh daripada pelanggan, tetapi beliau **tidak pernah dilantik sebagai ejen sah** pembekal dan **tidak memiliki** barang tersebut. Apabila pesanan masuk, barulah Siti membeli daripada pembekal.
+                        </p>
+                        
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-slate-400">Apakah Syor Keputusan Hukum Anda?</label>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+                                <button onclick="submitCaseChoice(2, 'A')" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-left text-slate-200 transition">
+                                    A. Sahkan transaksi kerana ia biasa dalam perniagaan e-dagang moden.
+                                </button>
+                                <button onclick="submitCaseChoice(2, 'B')" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-left text-slate-200 transition">
+                                    B. Batalkan transaksi. Mengarahkan Siti memeterai akad ejen (Wakalah) terlebih dahulu dengan pembekal atau menggunakan akad Salam.
+                                </button>
+                                <button onclick="submitCaseChoice(2, 'C')" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-left text-slate-200 transition">
+                                    C. Minta Siti menaikkan harga jualan bagi menampung kos pos.
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CASE 3 -->
+                    <div id="case3Card" class="case-card bg-slate-900/80 p-5 rounded-xl border border-slate-700 space-y-4 opacity-50 pointer-events-none">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <span class="bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-bold px-2.5 py-1 rounded">KES 3 dari 3</span>
+                            <span id="case3Status" class="text-xs text-slate-400 font-mono">Terkunci 🔒</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white">Platform Pelaburan Digital "Crypto-Gold Guaranteed"</h3>
+                        <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                            Seorang pelanggan ingin melabur RM10,000 dalam aplikasi pelaburan digital yang menjanjikan: <em class="text-purple-200">"Pulangan keuntungan tetap 25% setiap bulan tanpa risiko kerugian modal."</em>
+                        </p>
+                        
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-slate-400">Apakah Syor Keputusan Hukum Anda?</label>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+                                <button onclick="submitCaseChoice(3, 'A')" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-left text-slate-200 transition">
+                                    A. Benarkan kerana pembiayaan kewangan digital digalakkan Syarak.
+                                </button>
+                                <button onclick="submitCaseChoice(3, 'B')" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-left text-slate-200 transition">
+                                    B. Halang pelaburan. Ia mengandungi unsur Riba, Gharar Fahish, dan Maysir (Spekulasi/Judi) kerana janji pulangan tetap tanpa risiko.
+                                </button>
+                                <button onclick="submitCaseChoice(3, 'C')" class="p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-left text-slate-200 transition">
+                                    C. Syorkan melabur RM1,000 dahulu untuk mencuba nasib.
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="flex justify-between items-center mt-6">
+                    <button onclick="goToPhase(2)" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium px-5 py-2.5 rounded-xl transition">
+                        &lt; Kembali
+                    </button>
+                    <button id="btnProceedToPhase4" onclick="goToPhase(4)" disabled class="bg-emerald-600/50 cursor-not-allowed text-white text-sm font-bold px-6 py-2.5 rounded-xl transition shadow-lg">
+                        Seterusnya (Selesaikan Semua Kes) &gt;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PHASE 4: REASONING (JUSTIFICATION) ================= -->
+        <section id="phase4" class="phase-container hidden space-y-6">
+            <div class="bg-slate-800/90 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-xl">
+                <div class="inline-block bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                    FASA 4: ANALISIS & JUSTIFIKASI HUJAH
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-2">Prestasi & Hujah Syariah</h2>
+                <p class="text-slate-300 text-sm mb-6">
+                    Sila periksa prestasi simulasi anda dan berikan **justifikasi bertulis** bagi setiap keputusan kes yang telah diambil.
+                </p>
+
+                <!-- Performance Summary Dashboard Card -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-900/90 p-4 rounded-xl border border-slate-700 mb-6 text-center">
+                    <div>
+                        <span class="text-xs text-slate-400 block">Kes Diselesaikan</span>
+                        <span id="statsCases" class="text-xl font-black text-emerald-400">3 / 3</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block">Jumlah Kesilapan Keputusan</span>
+                        <span id="statsErrors" class="text-xl font-black text-amber-400">0</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block">Masa Diambil</span>
+                        <span id="statsTime" class="text-xl font-black text-teal-400">0s</span>
+                    </div>
+                </div>
+
+                <!-- Justification Inputs (Mandatory) -->
+                <div class="space-y-4 text-xs md:text-sm">
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <label class="font-bold text-emerald-300 block">
+                                Soalan Justifikasi 1 (Kes BNPL):
+                            </label>
+                            <button type="button" onclick="toggleHint(1)" class="text-xs text-amber-400 hover:text-amber-300 bg-amber-950/40 hover:bg-amber-900/60 border border-amber-500/40 px-2.5 py-1 rounded-lg transition font-medium flex items-center gap-1">
+                                💡 Bantuan / Cadangan Jawapan
+                            </button>
+                        </div>
+                        <p class="text-slate-400 text-xs">Mengapa caj penalti secara peratusan berganda dikira Riba dalam muamalat Islam?</p>
+                        <textarea id="justification1" oninput="saveInputs()" rows="2" placeholder="Tuliskan hujah anda di sini..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-slate-100 text-xs md:text-sm focus:outline-none focus:border-emerald-500"></textarea>
+                        
+                        <!-- Hint / Sample Answer Box -->
+                        <div id="hintBox1" class="hidden bg-emerald-950/50 border border-emerald-500/40 p-3 rounded-lg text-xs space-y-2">
+                            <div class="font-bold text-emerald-300 flex items-center gap-1">
+                                📌 Cadangan Jawapan / Hujah Utama Syarak:
+                            </div>
+                            <p id="sampleAnsText1" class="text-slate-200 leading-relaxed italic">
+                                Caj penalti berasaskan peratusan berganda atas kelewatan bayaran hutang dikira Riba an-Nasi'ah kerana pertambahan bayaran berasaskan tempoh masa pinjaman. Dalam Islam, ganti rugi hanya dibenarkan mengikut kos sebenar (Ta'widh) atau denda kebajikan (Gharamah).
+                            </p>
+                            <button type="button" onclick="applySampleAnswer(1)" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1 rounded text-xs font-semibold transition">
+                                ✍️ Gunakan Cadangan Jawapan Ini
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <label class="font-bold text-emerald-300 block">
+                                Soalan Justifikasi 2 (Kes Dropship):
+                            </label>
+                            <button type="button" onclick="toggleHint(2)" class="text-xs text-amber-400 hover:text-amber-300 bg-amber-950/40 hover:bg-amber-900/60 border border-amber-500/40 px-2.5 py-1 rounded-lg transition font-medium flex items-center gap-1">
+                                💡 Bantuan / Cadangan Jawapan
+                            </button>
+                        </div>
+                        <p class="text-slate-400 text-xs">Bagaimanakah penambahan akad Wakalah (ejen) menukarkan status perniagaan dropship daripada haram kepada sah?</p>
+                        <textarea id="justification2" oninput="saveInputs()" rows="2" placeholder="Tuliskan hujah anda di sini..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-slate-100 text-xs md:text-sm focus:outline-none focus:border-emerald-500"></textarea>
+
+                        <!-- Hint / Sample Answer Box -->
+                        <div id="hintBox2" class="hidden bg-emerald-950/50 border border-emerald-500/40 p-3 rounded-lg text-xs space-y-2">
+                            <div class="font-bold text-emerald-300 flex items-center gap-1">
+                                📌 Cadangan Jawapan / Hujah Utama Syarak:
+                            </div>
+                            <p id="sampleAnsText2" class="text-slate-200 leading-relaxed italic">
+                                Akad Wakalah melantik penjual secara rasmi sebagai ejen kepada pembekal. Ini menghapuskan unsur Gharar (ketidakpastian jualan barang yang belum dimiliki) kerana penjual bertindak bagi pihak pembekal yang memegang barang jualan secara sah.
+                            </p>
+                            <button type="button" onclick="applySampleAnswer(2)" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1 rounded text-xs font-semibold transition">
+                                ✍️ Gunakan Cadangan Jawapan Ini
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <label class="font-bold text-emerald-300 block">
+                                Soalan Justifikasi 3 (Kes Pelaburan Digital):
+                            </label>
+                            <button type="button" onclick="toggleHint(3)" class="text-xs text-amber-400 hover:text-amber-300 bg-amber-950/40 hover:bg-amber-900/60 border border-amber-500/40 px-2.5 py-1 rounded-lg transition font-medium flex items-center gap-1">
+                                💡 Bantuan / Cadangan Jawapan
+                            </button>
+                        </div>
+                        <p class="text-slate-400 text-xs">Apakah ciri paling ketara yang membezakan pelaburan patuh Syarak berbanding skim judi/piramid?</p>
+                        <textarea id="justification3" oninput="saveInputs()" rows="2" placeholder="Tuliskan hujah anda di sini..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-slate-100 text-xs md:text-sm focus:outline-none focus:border-emerald-500"></textarea>
+
+                        <!-- Hint / Sample Answer Box -->
+                        <div id="hintBox3" class="hidden bg-emerald-950/50 border border-emerald-500/40 p-3 rounded-lg text-xs space-y-2">
+                            <div class="font-bold text-emerald-300 flex items-center gap-1">
+                                📌 Cadangan Jawapan / Hujah Utama Syarak:
+                            </div>
+                            <p id="sampleAnsText3" class="text-slate-200 leading-relaxed italic">
+                                Pelaburan patuh Syarak berpegang kepada kaedah 'Al-Ghunm bi al-Ghurm' di mana keuntungan bergantung kepada prestasi perniagaan sebenar dan perkongsian risiko. Skim judi/piramid pula menjanjikan pulangan tetap tanpa risiko perniagaan, yang mengandungi unsur Maysir dan Gharar Fahish.
+                            </p>
+                            <button type="button" onclick="applySampleAnswer(3)" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1 rounded text-xs font-semibold transition">
+                                ✍️ Gunakan Cadangan Jawapan Ini
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="flex justify-between items-center mt-6">
+                    <button onclick="goToPhase(3)" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium px-5 py-2.5 rounded-xl transition">
+                        &lt; Kembali
+                    </button>
+                    <button onclick="validatePhase4AndProceed()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold px-6 py-2.5 rounded-xl transition shadow-lg">
+                        Seterusnya (Ke Refleksi) &gt;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PHASE 5: REFLECTION ================= -->
+        <section id="phase5" class="phase-container hidden space-y-6">
+            <div class="bg-slate-800/90 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-xl">
+                <div class="inline-block bg-purple-500/10 text-purple-400 border border-purple-500/30 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                    FASA 5: REFLEKSI KENDIRI
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-2">Pemikiran Kritis & Integriti Diri</h2>
+                <p class="text-slate-300 text-sm mb-6">
+                    Renungkan cabaran realiti semasa berkaitan transaksi kewangan harian anda.
+                </p>
+
+                <div class="space-y-4 text-xs md:text-sm">
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <label class="font-bold text-purple-300 block">
+                                Refleksi 1:
+                            </label>
+                            <button type="button" onclick="toggleRefHint(1)" class="text-xs text-amber-400 hover:text-amber-300 bg-amber-950/40 hover:bg-amber-900/60 border border-amber-500/40 px-2.5 py-1 rounded-lg transition font-medium flex items-center gap-1">
+                                💡 Bantuan / Cadangan Jawapan
+                            </button>
+                        </div>
+                        <p class="text-slate-300">Apakah cabaran terbesar anda dalam mengenalpasti unsur Riba dan Gharar dalam tawaran promosi kewangan dalam talian hari ini?</p>
+                        <textarea id="reflection1" oninput="saveInputs()" rows="3" placeholder="Kongsi pandangan peribadi anda..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-slate-100 text-xs md:text-sm focus:outline-none focus:border-purple-500"></textarea>
+
+                        <!-- Hint / Sample Answer Box -->
+                        <div id="refHintBox1" class="hidden bg-purple-950/50 border border-purple-500/40 p-3 rounded-lg text-xs space-y-2">
+                            <div class="font-bold text-purple-300 flex items-center gap-1">
+                                📌 Cadangan Jawapan / Refleksi Rujukan:
+                            </div>
+                            <p id="sampleRefText1" class="text-slate-200 leading-relaxed italic">
+                                Cabaran utama adalah iklan dalam talian yang mengelirukan dengan istilah 'mesra pengguna' atau yuran tersembunyi, serta kurangnya kesedaran tentang perbezaan antara ganti rugi kos sebenar (Ta'widh) dengan faedah/riba lewat bayar.
+                            </p>
+                            <button type="button" onclick="applySampleReflection(1)" class="bg-purple-700 hover:bg-purple-600 text-white px-3 py-1 rounded text-xs font-semibold transition">
+                                ✍️ Gunakan Cadangan Jawapan Ini
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <label class="font-bold text-purple-300 block">
+                                Refleksi 2:
+                            </label>
+                            <button type="button" onclick="toggleRefHint(2)" class="text-xs text-amber-400 hover:text-amber-300 bg-amber-950/40 hover:bg-amber-900/60 border border-amber-500/40 px-2.5 py-1 rounded-lg transition font-medium flex items-center gap-1">
+                                💡 Bantuan / Cadangan Jawapan
+                            </button>
+                        </div>
+                        <p class="text-slate-300">Sebagai pengguna atau peniaga Muslim, apakah azam tindakan anda untuk memastikan punca rezeki harian kekal berkat dan patuh Syarak?</p>
+                        <textarea id="reflection2" oninput="saveInputs()" rows="3" placeholder="Kongsi ikrar atau komitmen anda..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-slate-100 text-xs md:text-sm focus:outline-none focus:border-purple-500"></textarea>
+
+                        <!-- Hint / Sample Answer Box -->
+                        <div id="refHintBox2" class="hidden bg-purple-950/50 border border-purple-500/40 p-3 rounded-lg text-xs space-y-2">
+                            <div class="font-bold text-purple-300 flex items-center gap-1">
+                                📌 Cadangan Jawapan / Refleksi Rujukan:
+                            </div>
+                            <p id="sampleRefText2" class="text-slate-200 leading-relaxed italic">
+                                Saya berazam untuk sentiasa menyemak status patuh Syariah bagi sebarang akad jualan atau pelaburan, mengelakkan diri daripada hutang berasaskan faedah, dan mengamalkan prinsip ketelusan tanpa sebarang unsur Gharar dalam transaksi kewangan.
+                            </p>
+                            <button type="button" onclick="applySampleReflection(2)" class="bg-purple-700 hover:bg-purple-600 text-white px-3 py-1 rounded text-xs font-semibold transition">
+                                ✍️ Gunakan Cadangan Jawapan Ini
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="flex justify-between items-center mt-6">
+                    <button onclick="goToPhase(4)" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium px-5 py-2.5 rounded-xl transition">
+                        &lt; Kembali
+                    </button>
+                    <button onclick="validatePhase5AndProceed()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold px-6 py-2.5 rounded-xl transition shadow-lg">
+                        Seterusnya (Sesi Debriefing) &gt;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PHASE 6: DEBRIEFING ================= -->
+        <section id="phase6" class="phase-container hidden space-y-6">
+            <div class="bg-slate-800/90 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-xl">
+                <div class="inline-block bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                    FASA 6: PENJELASAN TEORI (DEBRIEFING)
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-2">Penutup Gelung: Maqasid Syariah Dalam Harta</h2>
+                <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                    Setiap hukum kewangan Islam yang anda simulasikan direka untuk mencapai matlamat utama Syariat Islam (*Maqasid Syariah*) khusus bagi **Pemeliharaan Harta (Hifz al-Mal)**.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm mb-6">
+                    <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-700 space-y-2">
+                        <span class="text-lg">🛡️</span>
+                        <h4 class="font-bold text-emerald-400">Pencegahan Kezaliman & Penindasan</h4>
+                        <p class="text-slate-400 leading-relaxed">
+                            Larangan Riba menghalang pihak berwang mengeksploitasi pihak susah. Penalti berganda pada BNPL menindas pengguna dengan hutang berterusan.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-700 space-y-2">
+                        <span class="text-lg">⚖️</span>
+                        <h4 class="font-bold text-teal-400">Kejelasan & Ketelusan Transaksi</h4>
+                        <p class="text-slate-400 leading-relaxed">
+                            Larangan Gharar dan penjelas akad Wakalah dalam Dropship memastikan hak penjual dan pembeli dilindungi tanpa unsur penipuan tersembunyi.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-emerald-950/40 border border-emerald-500/30 p-4 rounded-xl text-xs md:text-sm text-emerald-200">
+                    💡 <strong>Rumusan Eksekutif:</strong> Sistem kewangan Islam tidak menyekat perniagaan moden, sebaliknya menyediakannya laluan perniagaan yang sihat, adil, dan berdaya tahan.
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="flex justify-between items-center mt-6">
+                    <button onclick="goToPhase(5)" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium px-5 py-2.5 rounded-xl transition">
+                        &lt; Kembali
+                    </button>
+                    <button onclick="goToPhase(7)" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold px-6 py-2.5 rounded-xl transition shadow-lg">
+                        Jana Portfolio Pelajar &gt;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PHASE 7: PORTFOLIO GENERATION (FULL REPORT) ================= -->
+        <section id="phase7" class="phase-container hidden space-y-6">
+            <div class="glass-card bg-slate-900 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-2xl space-y-6 print-card">
+                <div class="no-print flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <div class="inline-block bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-semibold px-3 py-1 rounded-full mb-1">
+                            FASA 7: PORTFOLIO PENILAIAN PELAJAR
+                        </div>
+                        <h2 class="text-2xl font-bold text-white">Laporan Prestasi & Refleksi Muamalat</h2>
+                    </div>
+                    <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs md:text-sm font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow">
+                        🖨️ Muat Turun / Cetak Laporan (PDF)
+                    </button>
+                </div>
+
+                <!-- Printable Portfolio Layout -->
+                <div class="space-y-6 text-slate-200">
+                    <!-- Student Header Info -->
+                    <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs md:text-sm">
+                        <div>
+                            <span class="text-slate-400 block text-xs">Nama Pelajar:</span>
+                            <span id="rptName" class="font-bold text-white">-</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-xs">Kelas / ID:</span>
+                            <span id="rptId" class="font-bold text-white">-</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-xs">Tarikh Simulasi:</span>
+                            <span id="rptDate" class="font-bold text-white">-</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-xs">Ralat Keputusan:</span>
+                            <span id="rptErrors" class="font-bold text-amber-400">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Justification Summary -->
+                    <div class="space-y-3">
+                        <h3 class="text-sm font-bold text-emerald-400 uppercase tracking-wider border-b border-slate-800 pb-1">
+                            1. Hasil Analisis Justifikasi Hukum (Phase 4)
+                        </h3>
+                        <div class="bg-slate-800/50 p-3.5 rounded-lg border border-slate-700/60 text-xs md:text-sm space-y-1">
+                            <span class="font-semibold text-slate-300 block">Isu 1 (BNPL & Riba):</span>
+                            <p id="rptJ1" class="text-slate-400 italic mb-2">-</p>
+                            <span class="font-semibold text-slate-300 block">Isu 2 (Dropship & Wakalah):</span>
+                            <p id="rptJ2" class="text-slate-400 italic mb-2">-</p>
+                            <span class="font-semibold text-slate-300 block">Isu 3 (Pelaburan Risk-Return):</span>
+                            <p id="rptJ3" class="text-slate-400 italic">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Reflection Summary -->
+                    <div class="space-y-3">
+                        <h3 class="text-sm font-bold text-purple-400 uppercase tracking-wider border-b border-slate-800 pb-1">
+                            2. Refleksi & Komitmen Integriti Diri (Phase 5)
+                        </h3>
+                        <div class="bg-slate-800/50 p-3.5 rounded-lg border border-slate-700/60 text-xs md:text-sm space-y-1">
+                            <span class="font-semibold text-slate-300 block">Cabaran Mengenalpasti Riba/Gharar:</span>
+                            <p id="rptR1" class="text-slate-400 italic mb-2">-</p>
+                            <span class="font-semibold text-slate-300 block">Ikrar Keberkatan Rezeki:</span>
+                            <p id="rptR2" class="text-slate-400 italic">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Call To Action: Pledge -->
+                    <div class="no-print bg-gradient-to-r from-emerald-950/80 to-slate-900 border border-emerald-500/40 p-5 rounded-xl space-y-3">
+                        <h4 class="font-bold text-emerald-300 text-sm">Ikrar Integriti Kewangan Muslim (CTA)</h4>
+                        <p class="text-xs text-slate-300">
+                            Sila tanda pada perakuan di bawah untuk memuktamadkan tugasan penilaian ini:
+                        </p>
+                        <label class="flex items-start gap-3 cursor-pointer">
+                            <input type="checkbox" id="pledgeCheckbox" onchange="togglePledge()" class="mt-1 w-4 h-4 rounded accent-emerald-500">
+                            <span class="text-xs text-slate-200">
+                                "Saya berikrar akan sentiasa mendalami ilmu muamalat, menyemak ketelusan transaksi kewangan, dan menjauhi unsur Riba, Gharar, serta Judi dalam kehidupan harian."
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="no-print flex justify-between items-center mt-6">
+                    <button onclick="goToPhase(6)" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium px-5 py-2.5 rounded-xl transition">
+                        &lt; Kembali
+                    </button>
+                    <button id="btnProceedToPhase8" onclick="goToPhase(8)" disabled class="bg-emerald-600/50 cursor-not-allowed text-white text-sm font-bold px-6 py-2.5 rounded-xl transition shadow-lg">
+                        Tuntut Sijil Pengiktirafan &gt;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PHASE 8: CERTIFICATION ================= -->
+        <section id="phase8" class="phase-container hidden space-y-6">
+            <div class="glass-card bg-slate-900 rounded-2xl p-6 md:p-10 border-2 border-emerald-500/40 shadow-2xl relative overflow-hidden print-card">
+                
+                <div class="no-print flex justify-between items-center mb-6">
+                    <button onclick="goToPhase(7)" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs md:text-sm font-medium px-4 py-2 rounded-lg">
+                        &lt; Kembali Ke Laporan
+                    </button>
+                    <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs md:text-sm font-bold px-4 py-2 rounded-lg shadow">
+                        🖨️ Cetak / Simpan Sijil Digital
+                    </button>
+                </div>
+
+                <!-- Decorative Elements -->
+                <div class="border-4 border-double border-emerald-500/30 p-6 md:p-10 rounded-xl text-center space-y-6 relative bg-slate-950/60">
+                    <div class="text-4xl">🏅</div>
+                    
+                    <div>
+                        <span class="text-emerald-400 font-bold uppercase tracking-widest text-xs md:text-sm">Amanah Financial Advisory • EduSim</span>
+                        <h2 class="text-2xl md:text-4xl font-extrabold text-white mt-1">SIJIL PENGIKTIRAFAN SYARIAH</h2>
+                        <p class="text-xs md:text-sm text-slate-400 mt-1">Dengan ini diperakui bahawa</p>
+                    </div>
+
+                    <div class="py-2">
+                        <h3 id="certName" class="text-2xl md:text-3xl font-black text-amber-300 underline underline-offset-8 decoration-amber-500/40">
+                            - NAMA PELAJAR -
+                        </h3>
+                        <p id="certId" class="text-xs text-slate-400 mt-2">ID: -</p>
+                    </div>
+
+                    <p class="text-xs md:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                        Telah berjaya menyempurnakan <strong>Simulasi Interactive Muamalat Islam</strong>, menunjukkan kefahaman tinggi terhadap prinsip Jual Beli Patuh Syarak, serta lulus penilaian kes Riba, Gharar, dan Isu Kewangan Semasa.
+                    </p>
+
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 pt-6 border-t border-slate-800 text-xs text-slate-400">
+                        <div>
+                            <span class="block font-semibold text-slate-300">Tarikh Dikeluarkan:</span>
+                            <span id="certDate">-</span>
+                        </div>
+                        <div>
+                            <span class="block font-semibold text-slate-300">No. ID Verifikasi:</span>
+                            <span id="certUID" class="font-mono text-emerald-400">ESM-88392</span>
+                        </div>
+                        <div class="col-span-2 md:col-span-1">
+                            <span class="block font-semibold text-slate-300">Status Pencapaian:</span>
+                            <span class="text-emerald-400 font-bold">PENASIAT SYARIAH MUDA</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Theory Reference Modal (Callable Anywhere) -->
+    <div id="theoryModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-white text-base flex items-center gap-2">
+                    📖 Rujukan Ringkas Muamalat Islam
+                </h3>
+                <button onclick="toggleTheoryModal()" class="text-slate-400 hover:text-white font-bold px-2 text-lg">&times;</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs md:text-sm text-slate-300">
+                <div class="bg-slate-800 p-3.5 rounded-xl border border-slate-700">
+                    <h4 class="font-bold text-emerald-400 mb-1">Rukun Jual Beli:</h4>
+                    <p>1. Penjual & Pembeli (Berakal, kemahuan sendiri)</p>
+                    <p>2. Barang Jualan (Suci, bermanfaat, wujud, milik sempurna)</p>
+                    <p>3. Sighah (Ijab & Qabul)</p>
+                </div>
+                <div class="bg-slate-800 p-3.5 rounded-xl border border-slate-700">
+                    <h4 class="font-bold text-rose-400 mb-1">Unsur Haram:</h4>
+                    <p>• <strong>Riba:</strong> Faedah / pertambahan atas pinjaman atau pertukaran ribawi.</p>
+                    <p>• <strong>Gharar:</strong> Ketidakpastian melampau pada spesifikasi atau harga.</p>
+                    <p>• <strong>Maysir:</strong> Judi / Pertaruhan bergantung spekulasi nasib.</p>
+                </div>
+                <div class="bg-slate-800 p-3.5 rounded-xl border border-slate-700">
+                    <h4 class="font-bold text-teal-400 mb-1">Isi Penting Isu Semasa:</h4>
+                    <p>• <strong>BNPL:</strong> Boleh jika tiada caj faedah lewat bayar bertambah.</p>
+                    <p>• <strong>Dropship:</strong> Perlu akad Wakalah (ejen) atau akad Salam.</p>
+                    <p>• <strong>Pelaburan Digital:</strong> Mesti elak janji pulangan tetap tanpa risiko.</p>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-800 text-right">
+                <button onclick="toggleTheoryModal()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-4 py-2 rounded-lg font-medium">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Coach Tip Pop-up Modal -->
+    <div id="coachModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center gap-3">
+                <div class="text-3xl">🧑‍🏫</div>
+                <div>
+                    <h3 class="font-bold text-amber-400 text-base">Coach Tip (Teguran Syariah)</h3>
+                    <p class="text-xs text-slate-400">Analisis Keputusan Simulasi</p>
+                </div>
+            </div>
+            <p id="coachModalMessage" class="text-xs md:text-sm text-slate-200 leading-relaxed bg-slate-800 p-4 rounded-xl border border-slate-700">
+                -
+            </p>
+            <div class="text-right">
+                <button onclick="closeCoachModal()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">
+                    Faham & Cuba Lagi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Central Application State Manager
+        const simState = {
+            currentPhase: 1,
+            studentName: '',
+            studentId: '',
+            startTime: null,
+            timeSpentSeconds: 0,
+            timerInterval: null,
+            quizAnswers: { q1: null, q2: null, q3: null },
+            quizPassed: false,
+            cases: {
+                c1: { solved: false, choice: null },
+                c2: { solved: false, choice: null },
+                c3: { solved: false, choice: null }
+            },
+            errorsCount: 0,
+            justifications: { j1: '', j2: '', j3: '' },
+            reflections: { r1: '', r2: '' },
+            pledgeSigned: false
+        };
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toLocaleDateString('ms-MY', { year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('rptDate').innerText = today;
+            document.getElementById('certDate').innerText = today;
+            document.getElementById('certUID').innerText = 'ESM-' + Math.floor(10000 + Math.random() * 90000);
+        });
+
+        function goToPhase(targetPhase) {
+            // Hide all phase containers
+            document.querySelectorAll('.phase-container').forEach(el => el.classList.add('hidden'));
+            
+            // Show target phase
+            const activePhaseEl = document.getElementById(`phase${targetPhase}`);
+            if (activePhaseEl) activePhaseEl.classList.remove('hidden');
+
+            simState.currentPhase = targetPhase;
+            updateUIHeader();
+            restoreInputs();
+
+            if (targetPhase === 7) populatePortfolio();
+            if (targetPhase === 8) populateCertificate();
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateUIHeader() {
+            document.getElementById('currentPhaseNum').innerText = simState.currentPhase;
+            const titles = [
+                'Penyediaan & Misi',
+                'Persediaan Teori & Kuiz',
+                'Simulasi Kes Muamalat',
+                'Analisis & Justifikasi',
+                'Refleksi Kendiri',
+                'Penjelasan Teori (Debriefing)',
+                'Portfolio Pelajar',
+                'Sijil Pengiktirafan'
+            ];
+            document.getElementById('phaseTitleDisplay').innerText = titles[simState.currentPhase - 1] || '';
+            document.getElementById('progressBar').style.width = `${(simState.currentPhase / 8) * 100}%`;
+
+            if (simState.studentName) {
+                document.getElementById('userBadge').classList.remove('hidden');
+                document.getElementById('badgeStudentName').innerText = simState.studentName;
+            }
+        }
+
+        function saveInputs() {
+            simState.studentName = document.getElementById('inputStudentName').value;
+            simState.studentId = document.getElementById('inputStudentId').value;
+            simState.justifications.j1 = document.getElementById('justification1').value;
+            simState.justifications.j2 = document.getElementById('justification2').value;
+            simState.justifications.j3 = document.getElementById('justification3').value;
+            simState.reflections.r1 = document.getElementById('reflection1').value;
+            simState.reflections.r2 = document.getElementById('reflection2').value;
+        }
+
+        function restoreInputs() {
+            document.getElementById('inputStudentName').value = simState.studentName || '';
+            document.getElementById('inputStudentId').value = simState.studentId || '';
+            document.getElementById('justification1').value = simState.justifications.j1 || '';
+            document.getElementById('justification2').value = simState.justifications.j2 || '';
+            document.getElementById('justification3').value = simState.justifications.j3 || '';
+            document.getElementById('reflection1').value = simState.reflections.r1 || '';
+            document.getElementById('reflection2').value = simState.reflections.r2 || '';
+        }
+
+        function startSimulationMission() {
+            saveInputs();
+            if (!simState.studentName.trim() || !simState.studentId.trim()) {
+                alertCustom("Sila isi Nama Penuh dan Kelas / No. Matrik sebelum memulakan.");
+                return;
+            }
+            if (!simState.startTime) {
+                simState.startTime = new Date();
+                startTimer();
+            }
+            goToPhase(2);
+        }
+
+        function startTimer() {
+            simState.timerInterval = setInterval(() => {
+                simState.timeSpentSeconds++;
+            }, 1000);
+        }
+
+        function switchTheoryTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-emerald-600', 'text-white');
+                el.classList.add('bg-slate-800', 'text-slate-400');
+            });
+
+            document.getElementById(`tabContent${tabId.replace('tab', '')}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn${tabId.charAt(0).toUpperCase() + tabId.slice(1)}`);
+            activeBtn.classList.remove('bg-slate-800', 'text-slate-400');
+            activeBtn.classList.add('bg-emerald-600', 'text-white');
+        }
+
+        function selectQuizAnswer(qNum, opt) {
+            simState.quizAnswers[`q${qNum}`] = opt;
+            document.querySelectorAll(`.quiz-opt-${qNum}`).forEach(btn => {
+                btn.classList.remove('bg-emerald-800/60', 'border-emerald-500');
+            });
+            document.getElementById(`q${qNum}_${opt}`).classList.add('bg-emerald-800/60', 'border-emerald-500');
+        }
+
+        function verifyQuizAndProceed() {
+            const { q1, q2, q3 } = simState.quizAnswers;
+            const fb = document.getElementById('quizFeedback');
+            fb.classList.remove('hidden');
+
+            if (q1 === 'B' && q2 === 'A' && q3 === 'B') {
+                simState.quizPassed = true;
+                fb.className = "p-3 rounded-lg text-xs font-semibold bg-emerald-900/50 border border-emerald-500 text-emerald-300";
+                fb.innerText = "✅ TAHNIAH! Anda lulus 100% kuiz kelayakan. Fasa Simulasi kini dibuka.";
+                setTimeout(() => goToPhase(3), 1200);
+            } else {
+                simState.quizPassed = false;
+                fb.className = "p-3 rounded-lg text-xs font-semibold bg-rose-900/50 border border-rose-500 text-rose-300";
+                fb.innerText = "⚠️ Jawapan ada yang kurang tepat. Sila kaji semula nota di atas dan cuba lagi.";
+            }
+        }
+
+        function submitCaseChoice(caseNum, choice) {
+            // Case 1: BNPL
+            if (caseNum === 1) {
+                if (choice === 'B') {
+                    simState.cases.c1.solved = true;
+                    simState.cases.c1.choice = choice;
+                    document.getElementById('case1Status').innerText = "Diselesaikan ✅";
+                    document.getElementById('case1Status').className = "text-xs text-emerald-400 font-bold";
+                    
+                    // Unlock Case 2
+                    const c2 = document.getElementById('case2Card');
+                    c2.classList.remove('opacity-50', 'pointer-events-none');
+                    document.getElementById('case2Status').innerText = "Belum Diuruskan ⏳";
+                    document.getElementById('floatingInstruction').innerText = "Selesai Kes 1! Teruskan untuk menilai Kes 2 (Model Bisnes Dropship Pn. Siti).";
+                } else {
+                    simState.errorsCount++;
+                    showCoachTip("Caj lewat bayar bertambah secara peratusan berganda adalah RIBA an-Nasi'ah! Dalam Islam, denda ganti rugi hanya dibenarkan atas kos sebenar (Ta'widh) atau disalurkan ke badan kebajikan (Gharamah) tanpa penalti berganda.");
+                }
+            }
+
+            // Case 2: Dropship
+            if (caseNum === 2) {
+                if (choice === 'B') {
+                    simState.cases.c2.solved = true;
+                    simState.cases.c2.choice = choice;
+                    document.getElementById('case2Status').innerText = "Diselesaikan ✅";
+                    document.getElementById('case2Status').className = "text-xs text-emerald-400 font-bold";
+
+                    // Unlock Case 3
+                    const c3 = document.getElementById('case3Card');
+                    c3.classList.remove('opacity-50', 'pointer-events-none');
+                    document.getElementById('case3Status').innerText = "Belum Diuruskan ⏳";
+                    document.getElementById('floatingInstruction').innerText = "Selesai Kes 2! Sekarang nilaikan Kes 3 (Platform Pelaburan Digital).";
+                } else {
+                    simState.errorsCount++;
+                    showCoachTip("Menjual barang yang tiada dalam pegangan (Qabd) tanpa dilantik sebagai ejen sah (Wakalah) atau menggunakan akad Salam adalah dilarang kerana wujud unsur GHARAR (ketidakpastian hak milik).");
+                }
+            }
+
+            // Case 3: Investment
+            if (caseNum === 3) {
+                if (choice === 'B') {
+                    simState.cases.c3.solved = true;
+                    simState.cases.c3.choice = choice;
+                    document.getElementById('case3Status').innerText = "Diselesaikan ✅";
+                    document.getElementById('case3Status').className = "text-xs text-emerald-400 font-bold";
+
+                    document.getElementById('floatingInstruction').innerText = "🎉 Syabas! Semua kes telah berjaya diselesaikan. Sila teruskan ke Fasa 4.";
+                    
+                    const btn = document.getElementById('btnProceedToPhase4');
+                    btn.disabled = false;
+                    btn.classList.remove('bg-emerald-600/50', 'cursor-not-allowed');
+                    btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                } else {
+                    simState.errorsCount++;
+                    showCoachTip("Prinsip asas muamalat Islam: 'Al-Ghunm bi al-Ghurm' (Keuntungan seiring dengan risiko). Janji pulangan tetap tanpa risiko kerugian perniagaan sebenar mempunyai unsur MAYSIR (judi/spekulasi) dan GHARAR FAHISH.");
+                }
+            }
+        }
+
+        function showCoachTip(msg) {
+            document.getElementById('coachModalMessage').innerText = msg;
+            document.getElementById('coachModal').classList.remove('hidden');
+        }
+
+        function closeCoachModal() {
+            document.getElementById('coachModal').classList.add('hidden');
+        }
+
+        function toggleTheoryModal() {
+            const m = document.getElementById('theoryModal');
+            m.classList.toggle('hidden');
+        }
+
+        function validatePhase4AndProceed() {
+            saveInputs();
+            const { j1, j2, j3 } = simState.justifications;
+            if (!j1.trim() || !j2.trim() || !j3.trim()) {
+                alertCustom("Sila isi SEMUA 3 soalan justifikasi hujah Syariah sebelum meneruskan.");
+                return;
+            }
+            goToPhase(5);
+        }
+
+        function validatePhase5AndProceed() {
+            saveInputs();
+            const { r1, r2 } = simState.reflections;
+            if (!r1.trim() || !r2.trim()) {
+                alertCustom("Sila lengkapkan kedua-dua soalan refleksi kendiri.");
+                return;
+            }
+            goToPhase(6);
+        }
+
+        function populatePortfolio() {
+            document.getElementById('statsCases').innerText = "3 / 3";
+            document.getElementById('statsErrors').innerText = simState.errorsCount;
+            document.getElementById('statsTime').innerText = simState.timeSpentSeconds + "s";
+
+            document.getElementById('rptName').innerText = simState.studentName || '-';
+            document.getElementById('rptId').innerText = simState.studentId || '-';
+            document.getElementById('rptErrors').innerText = simState.errorsCount;
+
+            document.getElementById('rptJ1').innerText = simState.justifications.j1 || 'Tiada jawapan.';
+            document.getElementById('rptJ2').innerText = simState.justifications.j2 || 'Tiada jawapan.';
+            document.getElementById('rptJ3').innerText = simState.justifications.j3 || 'Tiada jawapan.';
+
+            document.getElementById('rptR1').innerText = simState.reflections.r1 || 'Tiada jawapan.';
+            document.getElementById('rptR2').innerText = simState.reflections.r2 || 'Tiada jawapan.';
+        }
+
+        function togglePledge() {
+            const chk = document.getElementById('pledgeCheckbox');
+            simState.pledgeSigned = chk.checked;
+            const btn = document.getElementById('btnProceedToPhase8');
+            if (chk.checked) {
+                btn.disabled = false;
+                btn.classList.remove('bg-emerald-600/50', 'cursor-not-allowed');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            } else {
+                btn.disabled = true;
+                btn.classList.add('bg-emerald-600/50', 'cursor-not-allowed');
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+            }
+        }
+
+        function populateCertificate() {
+            document.getElementById('certName').innerText = simState.studentName.toUpperCase() || 'PELAJAR ADAB';
+            document.getElementById('certId').innerText = "NO. MATRIK / KELAS: " + (simState.studentId || '-');
+        }
+
+        function alertCustom(msg) {
+            showCoachTip(msg);
+        }
+
+        function toggleHint(qNum) {
+            const hintBox = document.getElementById(`hintBox${qNum}`);
+            if (hintBox) {
+                hintBox.classList.toggle('hidden');
+            }
+        }
+
+        function applySampleAnswer(qNum) {
+            const sampleText = document.getElementById(`sampleAnsText${qNum}`).innerText;
+            const textarea = document.getElementById(`justification${qNum}`);
+            if (textarea && sampleText) {
+                textarea.value = sampleText.trim();
+                saveInputs();
+            }
+        }
+
+        function toggleRefHint(rNum) {
+            const hintBox = document.getElementById(`refHintBox${rNum}`);
+            if (hintBox) {
+                hintBox.classList.toggle('hidden');
+            }
+        }
+
+        function applySampleReflection(rNum) {
+            const sampleText = document.getElementById(`sampleRefText${rNum}`).innerText;
+            const textarea = document.getElementById(`reflection${rNum}`);
+            if (textarea && sampleText) {
+                textarea.value = sampleText.trim();
+                saveInputs();
+            }
+        }
+    </script>
+</body>
+</html>
